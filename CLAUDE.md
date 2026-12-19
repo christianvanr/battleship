@@ -12,9 +12,14 @@ dotnet run --project src/Battleship.Game
 dotnet test
 dotnet test --filter "FullyQualifiedName~BoardTests"          # one test class
 dotnet test --filter "FullyQualifiedName~AiTests.Match_AlternatesTurnsAndDetectsWinner"
+dotnet build installer -c Release     # publishes self-contained + builds artifacts/installer/BattleshipSetup.msi
 ```
 
-The MonoGame content pipeline (MGCB, a local dotnet tool in `src/Battleship.Game/.config`) runs as part of the build. It compiles `Content/Content.mgcb`. A rebuild fails while the game is running, because the exe is locked.
+The MonoGame content pipeline (MGCB, a local dotnet tool in `src/Battleship.Game/.config`) runs as part of the build. It compiles `Content/Content.mgcb`. A rebuild fails while the game is running, because the exe is locked. The game assembly is called `Battleship` (`Battleship.exe`); the project and namespace are `Battleship.Game`.
+
+## Installer
+
+`installer/` is a WiX 5 SDK project (`WixToolset.Sdk/5.0.2`, NuGet only, so nothing needs installing). It is deliberately left out of `Battleship.slnx`. Its `PublishGame` target first runs `dotnet publish` (Release, win-x64, self-contained) into `artifacts/publish/`, and `Package.wxs` then picks up that whole folder with `<Files Include="$(var.PublishDir)**">`. It is a per-machine install in Program Files, with Start menu and desktop shortcuts, the `WixUI_InstallDir` wizard (licence text in `License.rtf`) and a "Launch Battleship" checkbox. For a new release, raise `Version` in both `Package.wxs` and `Battleship.Game.csproj`, and never change `UpgradeCode`. `artifacts/` is in `.gitignore`.
 
 ## Architecture
 

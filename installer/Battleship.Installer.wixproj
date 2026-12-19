@@ -1,0 +1,27 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Builds artifacts/installer/BattleshipSetup.msi:
+      dotnet build installer -c Release
+    It first publishes the game self-contained (no .NET install needed on the player's PC).
+    Not part of Battleship.slnx on purpose, so normal builds stay fast.
+  -->
+  <PropertyGroup>
+    <OutputName>BattleshipSetup</OutputName>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <GamePublishDir>$(MSBuildThisFileDirectory)..\artifacts\publish\</GamePublishDir>
+    <OutputPath>$(MSBuildThisFileDirectory)..\artifacts\installer\</OutputPath>
+    <DefineConstants>PublishDir=$(GamePublishDir)</DefineConstants>
+    <SuppressIces>ICE91</SuppressIces>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" Version="5.0.2" />
+    <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+  </ItemGroup>
+
+  <Target Name="PublishGame" BeforeTargets="BeforeBuild">
+    <RemoveDir Directories="$(GamePublishDir)" />
+    <Exec Command="dotnet publish &quot;$(MSBuildThisFileDirectory)..\src\Battleship.Game\Battleship.Game.csproj&quot; -c Release -r win-x64 --self-contained true -o &quot;$(GamePublishDir.TrimEnd('\'))&quot;" />
+  </Target>
+</Project>
